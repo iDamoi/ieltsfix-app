@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>IELTSfix Feedback Tester</title>
+
+  <!-- ✅ Bootstrap for styling -->
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+    rel="stylesheet"
+  />
+  <style>
+    /* Optional custom font */
+    #result {
+      font-family: 'Segoe UI', Roboto, sans-serif;
+      font-size: 1rem;
+      line-height: 1.6;
+    }
+    #correctedEssay {
+      font-family: 'Segoe UI', Roboto, sans-serif;
+      font-size: 1rem;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body class="bg-light py-5">
+
+  <div class="container">
+    <h1 class="mb-4 text-center">IELTS Essay Feedback</h1>
+
+    <!-- Essay input -->
+    <div class="mb-3">
+      <label for="essay" class="form-label fw-bold">Paste your essay below:</label>
+      <textarea
+        id="essay"
+        class="form-control"
+        rows="12"
+        placeholder="Enter your IELTS Task 2 essay here..."
+      ></textarea>
+    </div>
+
+    <!-- Submit button -->
+    <div class="d-grid mb-4">
+      <button onclick="submitEssay()" class="btn btn-primary">Get Feedback</button>
+    </div>
+
+    <!-- Feedback Section -->
+    <h3>Feedback:</h3>
+    <div
+      id="result"
+      class="p-4 bg-white border rounded mb-4"
+      style="white-space: pre-wrap;"
+    ></div>
+
+    <!-- Revised Essay Section -->
+    <h3>Revised Essay:</h3>
+    <div
+      id="correctedEssay"
+      class="p-4 bg-white border rounded"
+      style="white-space: pre-wrap;"
+    ></div>
+  </div>
+
+  <!-- JS Function -->
+  <script>
+    async function submitEssay() {
+      const essay = document.getElementById("essay").value;
+      const resultBox = document.getElementById("result");
+      const correctedBox = document.getElementById("correctedEssay");
+
+      resultBox.textContent = "Loading...";
+      correctedBox.textContent = "";
+
+      try {
+        const response = await fetch("http://localhost:3000/get-feedback", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ essay })
+        });
+
+        const data = await response.json();
+        const feedbackText = data.feedback || "";
+
+        const parts = feedbackText.split('---CORRECTED ESSAY---');
+        if (parts.length < 2) {
+          throw new Error("Could not find corrected essay section. Please check server output format.");
+        }
+
+        const fullFeedback = parts[0].trim();
+        const revisedEssay = parts[1].trim();
+
+        resultBox.innerHTML = fullFeedback;
+        correctedBox.innerHTML = revisedEssay;
+
+      } catch (error) {
+        resultBox.textContent = "Error: " + error.message;
+        correctedBox.textContent = "";
+      }
+    }
+  </script>
+</body>
+</html>
+
